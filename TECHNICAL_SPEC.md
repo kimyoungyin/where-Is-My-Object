@@ -22,9 +22,9 @@ HTTP 클라이언트: fetch (Next.js 내장) + TanStack Query
 
 **선정 이유:**
 
--   Next.js: SSR/SEO + API Routes로 빠른 프로토타입
--   shadcn/ui: 복사 가능한 컴포넌트, 커스터마이징 용이
--   Zustand: 최소한의 보일러플레이트, 작은 번들 사이즈
+- Next.js: SSR/SEO + API Routes로 빠른 프로토타입
+- shadcn/ui: 복사 가능한 컴포넌트, 커스터마이징 용이
+- Zustand: 최소한의 보일러플레이트, 작은 번들 사이즈
 
 ### 1.2 백엔드
 
@@ -38,8 +38,8 @@ ORM: Prisma (PostgreSQL)
 
 **MVP 권장: Next.js 모노레포**
 
--   이유: 배포 단순화, 타입 공유, 팀 규모 작을 때 유리
--   확장 시: 백엔드 분리(FastAPI)로 마이그레이션 가능
+- 이유: 배포 단순화, 타입 공유, 팀 규모 작을 때 유리
+- 확장 시: 백엔드 분리(FastAPI)로 마이그레이션 가능
 
 ### 1.3 AI/ML (비용 최적화) ✅
 
@@ -66,12 +66,12 @@ STT: (Phase 2) OpenAI Whisper API
 
 **비용 추정 (사용자 100명 기준):**
 
--   **Gemini 2.0 Flash (무료 티어 활용):**
-    -   사용자당 월 저장 10회, 조회 20회 = ~3만 토큰/사용자
-    -   100명 × 3만 = 300만 토큰/월
-    -   **무료 티어 150만 내**: $0/월
-    -   **초과분**: ~$11.25/월 ($0.075 × 1.5M input)
--   **월 예상 비용: $0-15** (vs OpenAI $50-100) → **85% 절감** ✅
+- **Gemini 2.0 Flash (무료 티어 활용):**
+    - 사용자당 월 저장 10회, 조회 20회 = ~3만 토큰/사용자
+    - 100명 × 3만 = 300만 토큰/월
+    - **무료 티어 150만 내**: $0/월
+    - **초과분**: ~$11.25/월 ($0.075 × 1.5M input)
+- **월 예상 비용: $0-15** (vs OpenAI $50-100) → **85% 절감** ✅
 
 ### 1.4 데이터베이스
 
@@ -84,10 +84,10 @@ STT: (Phase 2) OpenAI Whisper API
 
 **벡터 DB 선정: Supabase Vector**
 
--   서버리스, PostgreSQL 기반 (RLS 활용 가능)
--   관계형 + 벡터 검색을 하나의 쿼리로 처리
--   무료 티어: 500MB, 확장 시 $25/월~
--   대안: Pinecone (전용 벡터 DB, 더 빠르지만 비용 높음)
+- 서버리스, PostgreSQL 기반 (RLS 활용 가능)
+- 관계형 + 벡터 검색을 하나의 쿼리로 처리
+- 무료 티어: 500MB, 확장 시 $25/월~
+- 대안: Pinecone (전용 벡터 DB, 더 빠르지만 비용 높음)
 
 ### 1.5 인프라
 
@@ -300,8 +300,8 @@ export function normalizeItemName(name: string): string {
     return name
         .toLowerCase()
         .trim()
-        .replace(/\s+/g, " ") // 연속 공백 제거
-        .replace(/[^\w\sㄱ-ㅎㅏ-ㅣ가-힣]/g, ""); // 특수문자 제거
+        .replace(/\s+/g, ' ') // 연속 공백 제거
+        .replace(/[^\w\sㄱ-ㅎㅏ-ㅣ가-힣]/g, ''); // 특수문자 제거
 }
 
 // 동일 물건 판단 예시:
@@ -311,12 +311,12 @@ export function normalizeItemName(name: string): string {
 
 **MVP 정책:**
 
--   사용자가 "안경"을 다시 저장하면 → 기존 안경의 위치를 업데이트(새 물건 생성 X)
--   "검은색 안경"은 "안경"과 다른 물건으로 취급 → 사용자가 명확히 구분한 경우
+- 사용자가 "안경"을 다시 저장하면 → 기존 안경의 위치를 업데이트(새 물건 생성 X)
+- "검은색 안경"은 "안경"과 다른 물건으로 취급 → 사용자가 명확히 구분한 경우
 
 **Phase 2 고도화:**
 
--   LLM으로 동일성 판단 ("안경" vs "선글라스" → 사용자에게 물어보기)
+- LLM으로 동일성 판단 ("안경" vs "선글라스" → 사용자에게 물어보기)
 
 #### 2.3.2 위치(Location) 현재성 보장
 
@@ -342,7 +342,7 @@ async function saveItem(userId: string, name: string) {
     const embeddingText = `${name}`; // 또는 name + description
 
     const embedding = await openai.embeddings.create({
-        model: "text-embedding-3-small",
+        model: 'text-embedding-3-small',
         input: embeddingText,
     });
 
@@ -404,8 +404,8 @@ async function saveItem(userId: string, name: string) {
 ```typescript
 // lib/search.ts
 
-import { createClient } from "@supabase/supabase-js";
-import { openai } from "./openai";
+import { createClient } from '@supabase/supabase-js';
+import { openai } from './openai';
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -416,24 +416,24 @@ export async function searchItems(userId: string, query: string, limit = 5) {
     // 1. 정규화명 완전 일치 시도
     const normalized = normalizeItemName(query);
     const { data: exactMatch } = await supabase
-        .from("items")
-        .select("*, locations!inner(*)")
-        .eq("user_id", userId)
-        .eq("normalized", normalized)
-        .eq("locations.is_current", true)
+        .from('items')
+        .select('*, locations!inner(*)')
+        .eq('user_id', userId)
+        .eq('normalized', normalized)
+        .eq('locations.is_current', true)
         .single();
 
     if (exactMatch) {
-        return { type: "exact", item: exactMatch };
+        return { type: 'exact', item: exactMatch };
     }
 
     // 2. 벡터 유사도 검색
     const embedding = await openai.embeddings.create({
-        model: "text-embedding-3-small",
+        model: 'text-embedding-3-small',
         input: query,
     });
 
-    const { data: semanticMatches } = await supabase.rpc("match_items", {
+    const { data: semanticMatches } = await supabase.rpc('match_items', {
         query_embedding: embedding.data[0].embedding,
         match_threshold: 0.7, // 유사도 임계값
         match_count: limit,
@@ -443,7 +443,7 @@ export async function searchItems(userId: string, query: string, limit = 5) {
     // 3. 최근성 가중치 적용
     const now = new Date();
     const rankedMatches = semanticMatches
-        ?.map((item) => {
+        ?.map(item => {
             const daysSinceUpdate = Math.floor(
                 (now.getTime() - new Date(item.updated_at).getTime()) / 86400000
             );
@@ -462,7 +462,7 @@ export async function searchItems(userId: string, query: string, limit = 5) {
         .sort((a, b) => b.finalScore - a.finalScore);
 
     return {
-        type: rankedMatches.length === 1 ? "single" : "multiple",
+        type: rankedMatches.length === 1 ? 'single' : 'multiple',
         items: rankedMatches,
     };
 }
@@ -514,23 +514,23 @@ $$;
 ```typescript
 // lib/llm.ts
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { z } from "zod";
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { z } from 'zod';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 // Zod Schema 정의
 const IntentSchema = z.object({
-    intent: z.enum(["SAVE", "FIND", "UPDATE", "DELETE", "CLARIFY", "UNKNOWN"]),
-    item_name: z.string().optional().describe("물건 이름"),
-    location_text: z.string().optional().describe("위치 (자연어)"),
-    room: z.string().optional().describe("공간명 (거실, 침실 등)"),
-    confidence: z.number().min(0).max(1).describe("분류 신뢰도"),
-    needs_clarification: z.boolean().describe("추가 질문 필요 여부"),
+    intent: z.enum(['SAVE', 'FIND', 'UPDATE', 'DELETE', 'CLARIFY', 'UNKNOWN']),
+    item_name: z.string().optional().describe('물건 이름'),
+    location_text: z.string().optional().describe('위치 (자연어)'),
+    room: z.string().optional().describe('공간명 (거실, 침실 등)'),
+    confidence: z.number().min(0).max(1).describe('분류 신뢰도'),
+    needs_clarification: z.boolean().describe('추가 질문 필요 여부'),
     clarification_question: z
         .string()
         .optional()
-        .describe("사용자에게 물어볼 질문"),
+        .describe('사용자에게 물어볼 질문'),
 });
 
 export type Intent = z.infer<typeof IntentSchema>;
@@ -556,39 +556,39 @@ export async function classifyIntent(
 3. room은 "거실, 침실, 주방, 욕실, 현관, 베란다" 등 표준화`;
 
     const userPrompt = `사용자 메시지: "${userMessage}"
-${recentContext ? `\n최근 대화:\n${recentContext.join("\n")}` : ""}`;
+${recentContext ? `\n최근 대화:\n${recentContext.join('\n')}` : ''}`;
 
     try {
         // Primary: Gemini 2.0 Flash
         const model = genAI.getGenerativeModel({
-            model: "gemini-2.0-flash-exp",
+            model: 'gemini-2.0-flash-exp',
             generationConfig: {
-                responseMimeType: "application/json",
+                responseMimeType: 'application/json',
                 responseSchema: {
-                    type: "object",
+                    type: 'object',
                     properties: {
                         intent: {
-                            type: "string",
+                            type: 'string',
                             enum: [
-                                "SAVE",
-                                "FIND",
-                                "UPDATE",
-                                "DELETE",
-                                "CLARIFY",
-                                "UNKNOWN",
+                                'SAVE',
+                                'FIND',
+                                'UPDATE',
+                                'DELETE',
+                                'CLARIFY',
+                                'UNKNOWN',
                             ],
                         },
-                        item_name: { type: "string", nullable: true },
-                        location_text: { type: "string", nullable: true },
-                        room: { type: "string", nullable: true },
-                        confidence: { type: "number", minimum: 0, maximum: 1 },
-                        needs_clarification: { type: "boolean" },
+                        item_name: { type: 'string', nullable: true },
+                        location_text: { type: 'string', nullable: true },
+                        room: { type: 'string', nullable: true },
+                        confidence: { type: 'number', minimum: 0, maximum: 1 },
+                        needs_clarification: { type: 'boolean' },
                         clarification_question: {
-                            type: "string",
+                            type: 'string',
                             nullable: true,
                         },
                     },
-                    required: ["intent", "confidence", "needs_clarification"],
+                    required: ['intent', 'confidence', 'needs_clarification'],
                 },
                 temperature: 0.1,
             },
@@ -596,8 +596,8 @@ ${recentContext ? `\n최근 대화:\n${recentContext.join("\n")}` : ""}`;
 
         const result = await model.generateContent([
             {
-                role: "user",
-                parts: [{ text: systemPrompt + "\n\n" + userPrompt }],
+                role: 'user',
+                parts: [{ text: systemPrompt + '\n\n' + userPrompt }],
             },
         ]);
 
@@ -606,7 +606,7 @@ ${recentContext ? `\n최근 대화:\n${recentContext.join("\n")}` : ""}`;
         return parsed;
     } catch (error) {
         // Fallback: Groq (초고속, 무료 티어)
-        console.warn("Gemini failed, falling back to Groq:", error);
+        console.warn('Gemini failed, falling back to Groq:', error);
         return classifyIntentWithGroq(userMessage, recentContext);
     }
 }
@@ -616,19 +616,19 @@ async function classifyIntentWithGroq(
     recentContext?: string[]
 ): Promise<Intent> {
     // Groq Fallback 구현 (간단한 JSON mode)
-    const Groq = (await import("groq-sdk")).default;
+    const Groq = (await import('groq-sdk')).default;
     const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
     const completion = await groq.chat.completions.create({
-        model: "llama-3.1-8b-instant",
+        model: 'llama-3.1-8b-instant',
         messages: [
             {
-                role: "system",
-                content: "Extract intent from user message as JSON.",
+                role: 'system',
+                content: 'Extract intent from user message as JSON.',
             },
-            { role: "user", content: userMessage },
+            { role: 'user', content: userMessage },
         ],
-        response_format: { type: "json_object" },
+        response_format: { type: 'json_object' },
         temperature: 0.1,
     });
 
@@ -644,15 +644,15 @@ async function classifyIntentWithGroq(
 export class LLMError extends Error {
     constructor(
         public code:
-            | "REFUSAL"
-            | "LENGTH"
-            | "TIMEOUT"
-            | "RATE_LIMIT"
-            | "UNKNOWN",
+            | 'REFUSAL'
+            | 'LENGTH'
+            | 'TIMEOUT'
+            | 'RATE_LIMIT'
+            | 'UNKNOWN',
         message: string
     ) {
         super(message);
-        this.name = "LLMError";
+        this.name = 'LLMError';
     }
 }
 
@@ -669,15 +669,15 @@ export async function withLLMRetry<T>(
             lastError = error as Error;
 
             if (error instanceof OpenAI.RateLimitError) {
-                await new Promise((r) => setTimeout(r, 1000 * (i + 1))); // 지수 백오프
+                await new Promise(r => setTimeout(r, 1000 * (i + 1))); // 지수 백오프
                 continue;
             }
 
             if (error instanceof OpenAI.APITimeoutError) {
                 if (i < maxRetries - 1) continue;
                 throw new LLMError(
-                    "TIMEOUT",
-                    "요청이 지연되고 있어요. 다시 시도해 주세요."
+                    'TIMEOUT',
+                    '요청이 지연되고 있어요. 다시 시도해 주세요.'
                 );
             }
 
@@ -698,10 +698,10 @@ export async function withLLMRetry<T>(
 ```typescript
 // app/api/auth/[...nextauth]/route.ts
 
-import NextAuth, { NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
-import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import { prisma } from "@/lib/prisma";
+import NextAuth, { NextAuthOptions } from 'next-auth';
+import GoogleProvider from 'next-auth/providers/google';
+import { PrismaAdapter } from '@next-auth/prisma-adapter';
+import { prisma } from '@/lib/prisma';
 
 export const authOptions: NextAuthOptions = {
     adapter: PrismaAdapter(prisma),
@@ -711,16 +711,16 @@ export const authOptions: NextAuthOptions = {
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
             authorization: {
                 params: {
-                    prompt: "consent",
-                    access_type: "offline",
-                    response_type: "code",
+                    prompt: 'consent',
+                    access_type: 'offline',
+                    response_type: 'code',
                 },
             },
         }),
         // Phase 2: 카카오, 애플 추가
     ],
     session: {
-        strategy: "jwt",
+        strategy: 'jwt',
         maxAge: 30 * 24 * 60 * 60, // 30일
     },
     callbacks: {
@@ -738,8 +738,8 @@ export const authOptions: NextAuthOptions = {
         },
     },
     pages: {
-        signIn: "/login",
-        error: "/login", // 에러 시 로그인 페이지로 (쿼리 파라미터에 에러 코드 포함)
+        signIn: '/login',
+        error: '/login', // 에러 시 로그인 페이지로 (쿼리 파라미터에 에러 코드 포함)
     },
 };
 
@@ -827,21 +827,21 @@ export default function LoginPage() {
 ```typescript
 // middleware.ts - 인증 보호
 
-import { withAuth } from "next-auth/middleware";
+import { withAuth } from 'next-auth/middleware';
 
 export default withAuth({
     pages: {
-        signIn: "/login",
+        signIn: '/login',
     },
 });
 
 export const config = {
     matcher: [
-        "/chat/:path*",
-        "/items/:path*",
-        "/settings/:path*",
-        "/api/items/:path*",
-        "/api/locations/:path*",
+        '/chat/:path*',
+        '/items/:path*',
+        '/settings/:path*',
+        '/api/items/:path*',
+        '/api/locations/:path*',
     ],
 };
 ```
@@ -1010,8 +1010,8 @@ GET    /api/search            # 물건 검색 (쿼리 파라미터)
 // 1. 물건 목록 - React Query로 5분 캐싱
 export function useItems() {
     return useQuery({
-        queryKey: ["items"],
-        queryFn: () => fetch("/api/items").then((r) => r.json()),
+        queryKey: ['items'],
+        queryFn: () => fetch('/api/items').then(r => r.json()),
         staleTime: 5 * 60 * 1000,
     });
 }
@@ -1046,20 +1046,20 @@ async function upsertItem(userId: string, name: string) {
 ```typescript
 // middleware.ts - IP 기반 제한
 
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
 
 const ratelimit = new Ratelimit({
     redis: Redis.fromEnv(),
-    limiter: Ratelimit.slidingWindow(10, "10 s"), // 10초당 10회
+    limiter: Ratelimit.slidingWindow(10, '10 s'), // 10초당 10회
 });
 
 export async function middleware(request: Request) {
-    const ip = request.headers.get("x-forwarded-for") ?? "unknown";
+    const ip = request.headers.get('x-forwarded-for') ?? 'unknown';
     const { success } = await ratelimit.limit(ip);
 
     if (!success) {
-        return new Response("Too Many Requests", { status: 429 });
+        return new Response('Too Many Requests', { status: 429 });
     }
 }
 ```
@@ -1075,16 +1075,16 @@ export async function middleware(request: Request) {
 
 export const metrics = {
     // LLM 성능
-    llm_latency: histogram("llm_latency_ms", [100, 500, 1000, 2000, 5000]),
-    llm_errors: counter("llm_errors_total", ["error_type"]),
+    llm_latency: histogram('llm_latency_ms', [100, 500, 1000, 2000, 5000]),
+    llm_errors: counter('llm_errors_total', ['error_type']),
 
     // 검색 성능
-    search_latency: histogram("search_latency_ms", [50, 100, 200, 500]),
-    search_results: histogram("search_results_count", [0, 1, 5, 10]),
+    search_latency: histogram('search_latency_ms', [50, 100, 200, 500]),
+    search_results: histogram('search_results_count', [0, 1, 5, 10]),
 
     // 사용자 행동
-    intent_distribution: counter("intent_total", ["intent_type"]),
-    feedback_score: gauge("feedback_correct_rate"),
+    intent_distribution: counter('intent_total', ['intent_type']),
+    feedback_score: gauge('feedback_correct_rate'),
 };
 
 // 사용 예시
@@ -1107,7 +1107,7 @@ export async function classifyIntentWithMetrics(message: string) {
 ```typescript
 // sentry.config.ts
 
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from '@sentry/nextjs';
 
 Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -1115,7 +1115,7 @@ Sentry.init({
     beforeSend(event, hint) {
         // 민감 정보 제거
         if (event.request?.data) {
-            event.request.data = "[REDACTED]";
+            event.request.data = '[REDACTED]';
         }
         return event;
     },
@@ -1192,7 +1192,7 @@ jobs:
             - uses: actions/setup-node@v4
               with:
                   node-version: 20
-                  cache: "pnpm"
+                  cache: 'pnpm'
 
             - run: pnpm install
             - run: pnpm lint
@@ -1207,15 +1207,15 @@ jobs:
 
 ## 10. 보안 체크리스트
 
--   [x] 환경 변수로 시크릿 관리 (코드에 하드코딩 금지)
--   [x] NextAuth.js로 CSRF 보호
--   [x] Prisma로 SQL Injection 방지
--   [x] Rate Limiting (Upstash Redis)
--   [x] Row Level Security는 애플리케이션 레벨에서 처리 (userId 필터링)
--   [x] HTTPS 강제 (Vercel 기본)
--   [x] 개인정보 최소수집 (이름, 이메일, 물건 위치만)
--   [x] Sentry에서 민감 정보 제거 (beforeSend)
--   [ ] (Phase 2) Supabase RLS 활성화 (DB 레벨 보안 강화)
+- [x] 환경 변수로 시크릿 관리 (코드에 하드코딩 금지)
+- [x] NextAuth.js로 CSRF 보호
+- [x] Prisma로 SQL Injection 방지
+- [x] Rate Limiting (Upstash Redis)
+- [x] Row Level Security는 애플리케이션 레벨에서 처리 (userId 필터링)
+- [x] HTTPS 강제 (Vercel 기본)
+- [x] 개인정보 최소수집 (이름, 이메일, 물건 위치만)
+- [x] Sentry에서 민감 정보 제거 (beforeSend)
+- [ ] (Phase 2) Supabase RLS 활성화 (DB 레벨 보안 강화)
 
 ---
 
@@ -1253,11 +1253,11 @@ jobs:
 
 ## 부록: 참고 문서
 
--   [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
--   [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
--   [NextAuth.js](https://next-auth.js.org/)
--   [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
--   [shadcn/ui](https://ui.shadcn.com/)
+- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
+- [NextAuth.js](https://next-auth.js.org/)
+- [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
+- [shadcn/ui](https://ui.shadcn.com/)
 
 ---
 

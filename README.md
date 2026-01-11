@@ -19,17 +19,17 @@
 
 ### 2️⃣ 디자인 단계 (다음)
 
--   [ ] 정보구조(IA) 확정
--   [ ] 와이어프레임 (5개 화면 × 4가지 상태)
--   [ ] UI 컴포넌트 디자인 (9개)
--   [ ] 디자인 시스템 (색상, 타이포, 간격)
+- [ ] 정보구조(IA) 확정
+- [ ] 와이어프레임 (5개 화면 × 4가지 상태)
+- [ ] UI 컴포넌트 디자인 (9개)
+- [ ] 디자인 시스템 (색상, 타이포, 간격)
 
 ### 3️⃣ 개발 단계 (예정)
 
--   [ ] 프로젝트 셋업 (Week 1-2)
--   [ ] 백엔드 핵심 기능 (Week 3-4)
--   [ ] 프론트엔드 개발 (Week 5-6)
--   [ ] 테스트 & 배포 (Week 7-8)
+- [ ] 프로젝트 셋업 (Week 1-2)
+- [ ] 백엔드 핵심 기능 (Week 3-4)
+- [ ] 프론트엔드 개발 (Week 5-6)
+- [ ] 테스트 & 배포 (Week 7-8)
 
 ---
 
@@ -45,11 +45,11 @@
 
 ### ⏳ Phase 2 (출시 후)
 
--   음성 입력 (STT)
--   이미지 인식
--   가족/그룹 공유
--   고급 분석/리포트
--   결제/구독 시스템
+- 음성 입력 (STT)
+- 이미지 인식
+- 가족/그룹 공유
+- 고급 분석/리포트
+- 결제/구독 시스템
 
 ---
 
@@ -102,9 +102,9 @@ users (사용자)
 
 **핵심 제약:**
 
--   `items.normalized`: 사용자당 유니크 (동일 물건 중복 방지)
--   `locations.is_current`: 물건당 1개만 true (현재 위치 단일성)
--   `embedding`: 1536차원 벡터 (유사도 검색용)
+- `items.normalized`: 사용자당 유니크 (동일 물건 중복 방지)
+- `locations.is_current`: 물건당 1개만 true (현재 위치 단일성)
+- `embedding`: 1536차원 벡터 (유사도 검색용)
 
 ---
 
@@ -130,13 +130,13 @@ users (사용자)
 
 ### ✅ 완료된 작업
 
--   [x] 데이터 모델 ERD + Prisma Schema
--   [x] 인증 방식 확정 (Google OAuth)
--   [x] 벡터 DB 선정 (Supabase Vector)
--   [x] 검색 로직 상세화 (하이브리드)
--   [x] API 스펙 초안 (6개 엔드포인트)
--   [x] LLM 통합 전략 (Structured Outputs)
--   [x] 에러 처리 전략 (재시도/백오프)
+- [x] 데이터 모델 ERD + Prisma Schema
+- [x] 인증 방식 확정 (Google OAuth)
+- [x] 벡터 DB 선정 (Supabase Vector)
+- [x] 검색 로직 상세화 (하이브리드)
+- [x] API 스펙 초안 (6개 엔드포인트)
+- [x] LLM 통합 전략 (Structured Outputs)
+- [x] 에러 처리 전략 (재시도/백오프)
 
 ### 🎯 디자이너에게 전달할 자료
 
@@ -153,31 +153,31 @@ users (사용자)
 
 ### Week 1-2: 인프라 & 인증
 
--   Next.js + Prisma 셋업
--   Supabase 프로젝트 생성 + pgvector
--   NextAuth.js Google 로그인
--   DB 마이그레이션
+- Next.js + Prisma 셋업
+- Supabase 프로젝트 생성 + pgvector
+- NextAuth.js Google 로그인
+- DB 마이그레이션
 
 ### Week 3-4: 핵심 기능
 
--   LLM 의도 분류 (Structured Outputs)
--   물건 저장 (정규화 + 임베딩)
--   하이브리드 검색 구현
--   챗 API (SAVE, FIND, UPDATE)
+- LLM 의도 분류 (Structured Outputs)
+- 물건 저장 (정규화 + 임베딩)
+- 하이브리드 검색 구현
+- 챗 API (SAVE, FIND, UPDATE)
 
 ### Week 5-6: 프론트엔드
 
--   로그인 페이지
--   챗 UI (메시지 + 입력창)
--   AnswerCard + 피드백
--   물건 목록/상세
+- 로그인 페이지
+- 챗 UI (메시지 + 입력창)
+- AnswerCard + 피드백
+- 물건 목록/상세
 
 ### Week 7-8: 개선 & 배포
 
--   에러 처리 + 재시도
--   Sentry + 분석 연동
--   Vercel 배포
--   베타 테스트 (50-100명)
+- 에러 처리 + 재시도
+- Sentry + 분석 연동
+- Vercel 배포
+- 베타 테스트 (50-100명)
 
 ---
 
@@ -264,18 +264,18 @@ Sentry:
 
 ### 외부 문서
 
--   [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
--   [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
--   [NextAuth.js](https://next-auth.js.org/)
--   [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
--   [shadcn/ui](https://ui.shadcn.com/)
+- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
+- [NextAuth.js](https://next-auth.js.org/)
+- [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
+- [shadcn/ui](https://ui.shadcn.com/)
 
 ### 주요 의사결정
 
--   **인증**: 소셜 로그인(Google)만, 이메일 로그인 제외
--   **벡터 DB**: Supabase Vector (서버리스, 관리 불필요)
--   **음성 입력**: Phase 2로 연기 (MVP는 텍스트만)
--   **구독 시스템**: Phase 3로 연기 (MVP는 무료)
+- **인증**: 소셜 로그인(Google)만, 이메일 로그인 제외
+- **벡터 DB**: Supabase Vector (서버리스, 관리 불필요)
+- **음성 입력**: Phase 2로 연기 (MVP는 텍스트만)
+- **구독 시스템**: Phase 3로 연기 (MVP는 무료)
 
 ---
 
