@@ -17,18 +17,25 @@
 | [MVP_SPEC.md](./MVP_SPEC.md)                     | MVP 기능 범위, 시나리오, UX 원칙  | ✅ 완료 |
 | [TECHNICAL_SPEC.md](./TECHNICAL_SPEC.md)         | 기술 스택, 데이터 모델, API 스펙  | ✅ 완료 |
 
-### 2️⃣ 디자인 단계 (다음)
+### 2️⃣ 디자인 단계 (완료: v0 프로토타입)
 
-- [ ] 정보구조(IA) 확정
-- [ ] 와이어프레임 (5개 화면 × 4가지 상태)
-- [ ] UI 컴포넌트 디자인 (9개)
-- [ ] 디자인 시스템 (색상, 타이포, 간격)
+- [x] 정보구조(IA) 확정 (v0 화면 흐름 기준)
+- [x] 와이어프레임 (5개 화면 × 4가지 상태) → v0로 구현/검증
+- [x] UI 컴포넌트 디자인 (9개) → shadcn/ui 기반 구현
+- [x] 디자인 시스템 (색상, 타이포, 간격) → Tailwind 기반 운영
 
-### 3️⃣ 개발 단계 (예정)
+**v0 산출물(근거):**
 
+- 구현된 화면: 로그인, 챗, 물건 목록/상세, 설정
+- 구현된 상태: Empty/Loading/Error
+- 다음 단계: v0 UI를 유지한 채 백엔드/인증/검색을 붙이는 개발 단계로 전환
+
+### 3️⃣ 개발 단계 (진입 준비 완료)
+
+- 실행 체크리스트: **[DEVELOPMENT_CHECKLIST.md](./DEVELOPMENT_CHECKLIST.md)**
 - [ ] 프로젝트 셋업 (Week 1-2)
 - [ ] 백엔드 핵심 기능 (Week 3-4)
-- [ ] 프론트엔드 개발 (Week 5-6)
+- [ ] 프론트엔드 연동/마무리 (Week 5-6)
 - [ ] 테스트 & 배포 (Week 7-8)
 
 ---
@@ -57,7 +64,7 @@
 
 ```yaml
 프론트엔드:
-    - Next.js 14+ (App Router, TypeScript)
+    - Next.js 16+ (App Router, TypeScript) # 현재 레포 기준
     - shadcn/ui (Radix UI + Tailwind CSS)
     - Zustand (상태 관리)
     - React Hook Form + Zod (폼/검증)
@@ -104,7 +111,7 @@ users (사용자)
 
 - `items.normalized`: 사용자당 유니크 (동일 물건 중복 방지)
 - `locations.is_current`: 물건당 1개만 true (현재 위치 단일성)
-- `embedding`: 1536차원 벡터 (유사도 검색용)
+- `embedding`: 768차원 벡터 (Google `text-embedding-004`, 유사도 검색용)
 
 ---
 
@@ -183,7 +190,7 @@ users (사용자)
 
 ## 🚀 다음 단계 (즉시 시작 가능)
 
-### 1️⃣ 디자인 킥오프 (금주)
+### 1️⃣ 개발 킥오프 (금주)
 
 ```bash
 # 전달 자료
@@ -191,19 +198,19 @@ users (사용자)
 - TECHNICAL_SPEC.md (컴포넌트)
 - 우선순위 정의 (3 Phase)
 
-# 산출물 (2주)
-- 와이어프레임 (5개 화면)
-- 컴포넌트 디자인 (9개)
-- 디자인 시스템 초안
+# 산출물 (Week 1-2)
+- 개발 체크리스트 실행 (DEVELOPMENT_CHECKLIST.md)
+- 인증/DB 연결 완료 (로그인 화면 실제 동작)
+- /api/chat 최소 기능(SAVE/FIND) 연결 준비
 ```
 
 ### 2️⃣ 기술 POC (병행, 3일)
 
 ```bash
 # 검증 항목
-1. OpenAI Structured Output 테스트
-   - refusal/incomplete 재현
-   - JSON schema strict mode 확인
+1. Gemini Structured Output(JSON) 테스트
+   - invalid/incomplete 응답 케이스 확인
+   - 스키마 기반 출력 안정성 확인
 
 2. Supabase Vector 쿼리
    - pgvector 인덱스 성능
@@ -214,11 +221,11 @@ users (사용자)
    - 세션 관리 확인
 ```
 
-### 3️⃣ 프로젝트 셋업 (디자인 완료 후)
+### 3️⃣ 프로젝트 셋업 (즉시)
 
 ```bash
 # Week 1
-1. Next.js 14 프로젝트 생성
+1. Next.js 16+ 프로젝트(현 레포) 기준으로 셋업
 2. shadcn/ui 초기화
 3. Prisma + Supabase 연결
 4. NextAuth.js 설정
@@ -237,7 +244,7 @@ users (사용자)
 ```yaml
 Gemini 2.0 Flash (Google):
     - 무료 티어: 월 150만 토큰 (사용자 100명 충분)
-    - 초과 시: ~$10-15/월 (vs OpenAI $50-100)
+    - 초과 시: ~$10-15/월
     - Fallback (Groq): $0 (무료 티어 일 14.4K req)
 
 Supabase:
@@ -255,7 +262,7 @@ Sentry:
     - Free Tier: 5K 에러/월
 
 총 예상: $0-15/월 (초기) ✅, $35-60/월 (확장)
-→ OpenAI 대비 85% 비용 절감 ($50-100 → $0-15)
+→ 초기 비용을 낮춘 구성(무료 티어 적극 활용)
 ```
 
 ---
@@ -264,7 +271,8 @@ Sentry:
 
 ### 외부 문서
 
-- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [Gemini API 문서](https://ai.google.dev/gemini-api/docs)
+- [Gemini API: Structured output(JSON)](https://ai.google.dev/gemini-api/docs/structured-output)
 - [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
 - [NextAuth.js](https://next-auth.js.org/)
 - [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
