@@ -11,7 +11,7 @@ MVP 개발에 필요한 **기술적 의사결정**과 **구현 상세**를 정�
 ### 1.1 프론트엔드
 
 ```yaml
-프레임워크: Next.js 14+ (App Router)
+프레임워크: Next.js 16+ (App Router) # 현재 레포 기준
 언어: TypeScript 5+
 UI 라이브러리: shadcn/ui (Radix UI + Tailwind CSS)
 상태 관리: Zustand 4+
@@ -46,7 +46,7 @@ ORM: Prisma (PostgreSQL)
 ```yaml
 LLM (Primary): Google Gemini 2.0 Flash ✅ MVP 채택
   - 무료 티어: 월 150만 토큰 (일 1,500 requests)
-  - 유료: ~$0.075/1M input, ~$0.30/1M output (OpenAI 대비 1/5)
+  - 유료: ~$0.075/1M input, ~$0.30/1M output (타사 대비 비용 우위)
   - JSON 지원: responseMimeType + responseJsonSchema
   - 한국어 성능: ⭐⭐⭐ (Google 모델)
 
@@ -58,9 +58,8 @@ LLM (Fallback): Groq Llama 3.1 8B
 
 임베딩: Google text-embedding-004 (768 dim)
   - 무료 티어 포함 (Gemini API 일부)
-  - 대안: OpenAI text-embedding-3-small (필요 시)
 
-STT: (Phase 2) OpenAI Whisper API
+STT: (Phase 2) (후보) Google Speech-to-Text
 프레임워크: @google/generative-ai (공식 SDK)
 ```
 
@@ -71,7 +70,7 @@ STT: (Phase 2) OpenAI Whisper API
     - 100명 × 3만 = 300만 토큰/월
     - **무료 티어 150만 내**: $0/월
     - **초과분**: ~$11.25/월 ($0.075 × 1.5M input)
-- **월 예상 비용: $0-15** (vs OpenAI $50-100) → **85% 절감** ✅
+- **월 예상 비용: $0-15** (타사 대비 비용 절감) ✅
 
 ### 1.4 데이터베이스
 
@@ -127,7 +126,7 @@ CI/CD: Vercel Git Integration (자동 배포)
                          │ name         │───────┐
                          │ normalized   │       │ (정규화명)
                          │ description  │       │
-                         │ embedding    │───────┤ vector(1536)
+                         │ embedding    │───────┤ vector(768)
                          │ category     │       │
                          │ created_at   │       │
                          │ updated_at   │       │
@@ -239,7 +238,7 @@ model Item {
   name        String                        // 사용자 입력 원문
   normalized  String                        // 정규화명 (소문자, 공백 제거)
   description String?                       // 추가 설명 (선택)
-  embedding   Unsupported("vector(1536)")?  // 임베딩 벡터
+  embedding   Unsupported("vector(768)")?   // 임베딩 벡터 (text-embedding-004: 768 dim)
   category    String?                       // (Phase 2) 자동 분류
   createdAt   DateTime                      @default(now()) @map("created_at")
   updatedAt   DateTime                      @updatedAt @map("updated_at")
@@ -341,22 +340,25 @@ async function saveItem(userId: string, name: string) {
     const normalized = normalizeItemName(name);
     const embeddingText = `${name}`; // 또는 name + description
 
-    const embedding = await openai.embeddings.create({
-        model: 'text-embedding-3-small',
-        input: embeddingText,
+    // Gemini Embedding (text-embedding-004, 768 dim)
+    // NOTE: 실제 구현에서는 싱글톤으로 생성해 재사용 권장
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+    const embedModel = genAI.getGenerativeModel({
+        model: 'text-embedding-004',
     });
+    const { embedding } = await embedModel.embedContent(embeddingText);
 
     await prisma.item.upsert({
         where: { userId_normalized: { userId, normalized } },
         update: {
             name, // 원문은 업데이트 (사용자가 "안경"에서 "검은 안경"으로 변경 가능)
-            embedding: embedding.data[0].embedding,
+            embedding: embedding.values,
         },
         create: {
             userId,
             name,
             normalized,
-            embedding: embedding.data[0].embedding,
+            embedding: embedding.values,
         },
     });
 }
@@ -405,10 +407,10 @@ async function saveItem(userId: string, name: string) {
 // lib/search.ts
 
 import { createClient } from '@supabase/supabase-js';
-import { openai } from './openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
@@ -428,13 +430,14 @@ export async function searchItems(userId: string, query: string, limit = 5) {
     }
 
     // 2. 벡터 유사도 검색
-    const embedding = await openai.embeddings.create({
-        model: 'text-embedding-3-small',
-        input: query,
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+    const embedModel = genAI.getGenerativeModel({
+        model: 'text-embedding-004',
     });
+    const { embedding } = await embedModel.embedContent(query);
 
     const { data: semanticMatches } = await supabase.rpc('match_items', {
-        query_embedding: embedding.data[0].embedding,
+        query_embedding: embedding.values,
         match_threshold: 0.7, // 유사도 임계값
         match_count: limit,
         user_id: userId,
@@ -474,7 +477,7 @@ export async function searchItems(userId: string, query: string, limit = 5) {
 -- Supabase SQL Editor에서 실행
 
 create or replace function match_items (
-  query_embedding vector(1536),
+  query_embedding vector(768),
   match_threshold float,
   match_count int,
   user_id text
@@ -668,12 +671,30 @@ export async function withLLMRetry<T>(
         } catch (error) {
             lastError = error as Error;
 
-            if (error instanceof OpenAI.RateLimitError) {
+            // SDK/HTTP 클라이언트에 종속되지 않도록 "상태코드/메시지" 기반으로 분기
+            const anyErr = error as any;
+            const status =
+                anyErr?.status ??
+                anyErr?.response?.status ??
+                anyErr?.cause?.status;
+            const message = String(anyErr?.message ?? '');
+
+            // Rate limit (429)
+            if (
+                status === 429 ||
+                message.includes('429') ||
+                message.toLowerCase().includes('rate')
+            ) {
                 await new Promise(r => setTimeout(r, 1000 * (i + 1))); // 지수 백오프
                 continue;
             }
 
-            if (error instanceof OpenAI.APITimeoutError) {
+            // Timeout (408/AbortError)
+            if (
+                status === 408 ||
+                anyErr?.name === 'AbortError' ||
+                message.toLowerCase().includes('timeout')
+            ) {
                 if (i < maxRetries - 1) continue;
                 throw new LLMError(
                     'TIMEOUT',
@@ -694,6 +715,11 @@ export async function withLLMRetry<T>(
 ## 5. 인증 상세 (소셜 로그인)
 
 ### 5.1 NextAuth.js 설정
+
+> **버전 주의:** `next-auth`는 v4와 v5(Auth.js)에서 설정/패키지명이 달라집니다.
+>
+> - v4: `next-auth` + `@next-auth/prisma-adapter`
+> - v5(Auth.js): `next-auth@beta` + `@auth/prisma-adapter` (권장: Next.js 최신 버전 사용 시)
 
 ```typescript
 // app/api/auth/[...nextauth]/route.ts
@@ -745,6 +771,54 @@ export const authOptions: NextAuthOptions = {
 
 const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
+```
+
+```typescript
+// (권장) v5(Auth.js) 예시: app/api/auth/[...nextauth]/route.ts
+// - adapter 패키지명이 다름: @auth/prisma-adapter
+
+import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import { prisma } from '@/lib/prisma';
+
+export const {
+    handlers: { GET, POST },
+    auth,
+} = NextAuth({
+    adapter: PrismaAdapter(prisma),
+    providers: [
+        Google({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            authorization: {
+                params: {
+                    prompt: 'consent',
+                    access_type: 'offline',
+                    response_type: 'code',
+                },
+            },
+        }),
+    ],
+    pages: {
+        signIn: '/login',
+        error: '/login',
+    },
+    session: {
+        strategy: 'jwt',
+        maxAge: 30 * 24 * 60 * 60,
+    },
+    callbacks: {
+        async jwt({ token, user }) {
+            if (user) token.id = (user as any).id;
+            return token;
+        },
+        async session({ session, token }) {
+            if (session.user) (session.user as any).id = token.id as string;
+            return session;
+        },
+    },
+});
 ```
 
 ### 5.2 로그인 화면 구성
@@ -1133,7 +1207,7 @@ Sentry.init({
 
 # Database
 DATABASE_URL="postgresql://..."
-NEXT_PUBLIC_SUPABASE_URL="https://xxx.supabase.co"
+SUPABASE_URL="https://xxx.supabase.co"
 SUPABASE_SERVICE_ROLE_KEY="eyJxxx..."
 
 # Auth
@@ -1147,7 +1221,7 @@ GOOGLE_CLIENT_SECRET="xxx"
 # AI (비용 최적화) ✅
 GEMINI_API_KEY="AIzaSyxxx" # Primary (무료 티어 150만 토큰/월)
 GROQ_API_KEY="gsk_xxx" # Fallback (무료 티어 14.4K req/일)
-# OPENAI_API_KEY="sk-xxx" # (Phase 2) Whisper STT용
+# (Phase 2) STT 도입 시: Google STT 키/설정 추가
 
 # Monitoring (선택)
 NEXT_PUBLIC_SENTRY_DSN="https://xxx@sentry.io/xxx"
@@ -1167,7 +1241,7 @@ UPSTASH_REDIS_REST_TOKEN="xxx"
     "regions": ["icn1"], // 서울 리전
     "env": {
         "DATABASE_URL": "@database_url",
-        "OPENAI_API_KEY": "@openai_api_key"
+        "GEMINI_API_KEY": "@gemini_api_key"
     }
 }
 ```
@@ -1253,7 +1327,8 @@ jobs:
 
 ## 부록: 참고 문서
 
-- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [Gemini API 문서](https://ai.google.dev/gemini-api/docs)
+- [Gemini API: Structured output(JSON)](https://ai.google.dev/gemini-api/docs/structured-output)
 - [Supabase Vector](https://supabase.com/docs/guides/ai/vector-columns)
 - [NextAuth.js](https://next-auth.js.org/)
 - [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql)
